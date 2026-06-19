@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using RideFlow.MiddleWares;
+using RideFlow.Options;
 using Supabase;
 
 namespace RideFlow;
@@ -16,6 +18,7 @@ public class StartUp
     }
     public void Configure(IApplicationBuilder app,IWebHostEnvironment env)
     {
+        app.UseMiddleware<ExceptionMiddleWare>();
         app.UseRouting();
         app.UseHttpsRedirection();
         app.UseAuthentication();
@@ -57,7 +60,7 @@ public class StartUp
             options.AddPolicy("CanManageUsers", p => p.RequireRole("Admin"));
         });
 
-        services.Configure<SupabaseOptions>(_configuration.GetSection("Supabase"));
+        
         services.AddSingleton<Client>(sp =>
         {
             var options = sp.GetRequiredService<IOptions<SupabaseOptions>>().Value;

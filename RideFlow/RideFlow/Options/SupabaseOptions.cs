@@ -1,4 +1,4 @@
-﻿namespace RideFlow
+﻿namespace RideFlow.Options
 {
     public class SupabaseOptions
     {
