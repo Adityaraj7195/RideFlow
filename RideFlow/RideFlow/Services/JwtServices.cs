@@ -5,10 +5,11 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using RideFlow.Data.Models;
 using RideFlow.Options;
+using RideFlow.Services.Interfaces;
 
-namespace RideFlow
+namespace RideFlow.Services
 {
-    public class JwtServices
+    public class JwtServices : IJwtServices
     {
 
         public JwtServices(IOptions<JwtOptions> jwtOptions)
@@ -18,17 +19,17 @@ namespace RideFlow
 
         public JwtOptions _jwtOptions { get; }
 
-        public string GenerateToken(User user)
+        public string GenerateToken(Users user, string role)
         {
             var key = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(_jwtOptions.Key));
-            var signingCredentials = new SigningCredentials(key,SecurityAlgorithms.Sha256);
+            var signingCredentials = new SigningCredentials(key, SecurityAlgorithms.Sha256);
             var expiryInMinutes = _jwtOptions.Expiry;
             var expiry = DateTime.UtcNow.AddMinutes(expiryInMinutes);
             var claims = new[]
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user.Name),
-                new Claim(ClaimTypes.Role, user.Role.ToString())
+                new Claim(ClaimTypes.Role, role)
             };
 
             var token = new JwtSecurityToken(
